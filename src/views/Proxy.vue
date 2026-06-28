@@ -617,9 +617,31 @@
             </option>
           </select>
         </div>
-        <textarea readonly class="proxy-input mt-4 min-h-44 font-mono text-xs" :value="vlessModal.content"></textarea>
+        <div v-if="vlessModal.mode === 'config' && vlessModal.format === 'happ'" class="mt-4 grid gap-4">
+          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p class="text-sm font-black text-slate-950">1. Сервер Happ</p>
+                <p class="mt-1 text-xs font-semibold text-slate-500">Сначала импортируй эту VLESS-ссылку в список серверов.</p>
+              </div>
+              <button class="proxy-primary" type="button" @click="copyVlessModalLink">Скопировать сервер</button>
+            </div>
+            <textarea readonly class="proxy-input mt-3 min-h-24 font-mono text-xs" :value="vlessModal.link"></textarea>
+          </div>
+          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p class="text-sm font-black text-slate-950">2. Маршруты Happ</p>
+                <p class="mt-1 text-xs font-semibold text-slate-500">Потом импортируй профиль маршрутизации.</p>
+              </div>
+              <button class="proxy-secondary" type="button" @click="copyVlessModalContent">Скопировать маршруты</button>
+            </div>
+            <textarea readonly class="proxy-input mt-3 min-h-36 font-mono text-xs" :value="vlessModal.content"></textarea>
+          </div>
+        </div>
+        <textarea v-else readonly class="proxy-input mt-4 min-h-44 font-mono text-xs" :value="vlessModal.content"></textarea>
         <div class="mt-3 flex gap-2">
-          <button class="proxy-primary" type="button" @click="copyVlessModalContent">Скопировать</button>
+          <button v-if="!(vlessModal.mode === 'config' && vlessModal.format === 'happ')" class="proxy-primary" type="button" @click="copyVlessModalContent">Скопировать</button>
           <button v-if="vlessModal.filename" class="proxy-secondary" type="button" @click="downloadUserConfig">Скачать</button>
         </div>
       </div>
@@ -672,7 +694,7 @@ const POOL_PAGE_SIZE = 8
 const BROKEN_NODES_GROUP = 'Нерабочие'
 const DEFAULT_ROUTE_GROUP_ID = 'default'
 const CONFIG_FORMATS = [
-  { value: 'happ', label: 'Happ маршруты' },
+  { value: 'happ', label: 'Happ' },
   { value: 'ficlashx', label: 'FIClashX' },
   { value: 'koala-clash', label: 'Koala Clash' },
   { value: 'prizrak-box', label: 'Prizrak-Box' },
@@ -686,6 +708,7 @@ const vlessModal = reactive({
   userLabel: '',
   format: 'happ',
   content: '',
+  link: '',
   filename: '',
   contentType: 'text/plain',
   loading: false,
@@ -1261,6 +1284,7 @@ const loadVlessLink = async (user) => {
     vlessModal.userId = user.id
     vlessModal.userLabel = user.label
     vlessModal.content = data.link || ''
+    vlessModal.link = data.link || ''
     vlessModal.filename = `${user.label}-vless-link.txt`
     vlessModal.contentType = 'text/plain'
   } catch (error) {
@@ -1282,6 +1306,7 @@ const loadUserConfig = async (user, format = vlessModal.format || 'happ') => {
     vlessModal.userLabel = user.label
     vlessModal.format = data.format || format
     vlessModal.content = data.content || JSON.stringify(data.config || {}, null, 2)
+    vlessModal.link = data.link || ''
     vlessModal.filename = data.filename || `${user.label}-proxy-config.json`
     vlessModal.contentType = data.content_type || 'text/plain'
   } catch (error) {
@@ -1309,6 +1334,11 @@ const switchVlessModalMode = async (mode) => {
 const copyVlessModalContent = async () => {
   await navigator.clipboard?.writeText(vlessModal.content)
   notifications.success('Скопировано')
+}
+
+const copyVlessModalLink = async () => {
+  await navigator.clipboard?.writeText(vlessModal.link)
+  notifications.success('Сервер скопирован')
 }
 
 const downloadUserConfig = () => {
