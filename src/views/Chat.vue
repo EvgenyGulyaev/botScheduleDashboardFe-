@@ -3153,6 +3153,11 @@ const focusCallTile = (email = '') => {
   }
 }
 
+const messageTimeFormatter = new Intl.DateTimeFormat('ru-RU', {
+  hour: '2-digit',
+  minute: '2-digit',
+})
+
 const formatMessageTime = (value) => {
   if (!value) {
     return 'только что'
@@ -3163,10 +3168,7 @@ const formatMessageTime = (value) => {
     return String(value)
   }
 
-  return new Intl.DateTimeFormat('ru-RU', {
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(date)
+  return messageTimeFormatter.format(date)
 }
 
 const formatAudioDuration = (value) => {
@@ -3225,6 +3227,13 @@ const messagePreviewText = (message = {}) => {
   return String(message.text || message.messageText || '').trim() || 'Сообщение'
 }
 
+const reminderDateFormatter = new Intl.DateTimeFormat('ru-RU', {
+  day: '2-digit',
+  month: 'short',
+  hour: '2-digit',
+  minute: '2-digit',
+})
+
 const formatReminderDate = (value) => {
   if (!value) {
     return 'без времени'
@@ -3235,12 +3244,7 @@ const formatReminderDate = (value) => {
     return String(value)
   }
 
-  return new Intl.DateTimeFormat('ru-RU', {
-    day: '2-digit',
-    month: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(date)
+  return reminderDateFormatter.format(date)
 }
 
 const checkDueReminders = () => {
@@ -3410,6 +3414,9 @@ const updateChatMobileViewport = () => {
   chatMobileViewportHeight.value = Math.max(320, Math.round(viewportHeight))
   chatMobileViewportOffsetTop.value = Math.max(0, Math.round(visualViewport?.offsetTop || 0))
 }
+
+const chatMobileViewportFrameScheduler = createAnimationFrameScheduler(updateChatMobileViewport)
+const scheduleChatMobileViewportUpdate = () => chatMobileViewportFrameScheduler.schedule()
 
 const updateMobileLayout = () => {
   if (typeof window === 'undefined') {
@@ -5487,8 +5494,8 @@ onMounted(async () => {
       mobileMediaQuery.addListener(updateMobileLayout)
     }
     window.addEventListener('resize', updateMobileLayout)
-    window.visualViewport?.addEventListener?.('resize', updateChatMobileViewport)
-    window.visualViewport?.addEventListener?.('scroll', updateChatMobileViewport)
+    window.visualViewport?.addEventListener?.('resize', scheduleChatMobileViewportUpdate)
+    window.visualViewport?.addEventListener?.('scroll', scheduleChatMobileViewportUpdate)
   }
   try {
     await chatStore.loadInitialState()
@@ -5756,9 +5763,10 @@ onUnmounted(() => {
   document.removeEventListener('pointerdown', handleDocumentPointerDown)
   if (typeof window !== 'undefined') {
     window.removeEventListener('resize', updateMobileLayout)
-    window.visualViewport?.removeEventListener?.('resize', updateChatMobileViewport)
-    window.visualViewport?.removeEventListener?.('scroll', updateChatMobileViewport)
+    window.visualViewport?.removeEventListener?.('resize', scheduleChatMobileViewportUpdate)
+    window.visualViewport?.removeEventListener?.('scroll', scheduleChatMobileViewportUpdate)
   }
+  chatMobileViewportFrameScheduler.cancel()
   if (mobileMediaQuery) {
     if (typeof mobileMediaQuery.removeEventListener === 'function') {
       mobileMediaQuery.removeEventListener('change', updateMobileLayout)

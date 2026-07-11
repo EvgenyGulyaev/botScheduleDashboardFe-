@@ -308,6 +308,13 @@ import { useNotificationsStore } from '../stores/notifications.js'
 
 const authStore = useAuthStore()
 const notifications = useNotificationsStore()
+const weddingDateFormatter = new Intl.DateTimeFormat('ru-RU', {
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+})
 
 const rsvps = ref([])
 const drinkOptionsText = ref('')
@@ -476,13 +483,7 @@ const formatDate = (value = '') => {
   if (Number.isNaN(date.getTime())) {
     return '—'
   }
-  return new Intl.DateTimeFormat('ru-RU', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(date)
+  return weddingDateFormatter.format(date)
 }
 
 onMounted(loadWeddingData)

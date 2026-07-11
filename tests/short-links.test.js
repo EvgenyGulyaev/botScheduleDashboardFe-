@@ -1,10 +1,15 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import {
   buildShortLinkUrl,
+  formatShortLinkDate,
   normalizeShortLinks,
   validateOriginalUrl,
 } from '../src/lib/short-links.js'
+
+const shortLinksSource = () =>
+  readFileSync(new URL('../src/lib/short-links.js', import.meta.url), 'utf8')
 
 test('builds public short-link url under /short/url', () => {
   const result = buildShortLinkUrl('https://admin.example.com', 'abc123')
@@ -41,4 +46,13 @@ test('normalizes and sorts short links by created date descending', () => {
     createdAt: '2026-03-29T10:00:00Z',
     clicks: 5,
   })
+})
+
+test('reuses one short-link date formatter and preserves invalid dates', () => {
+  const source = shortLinksSource()
+
+  assert.equal(source.match(/new Intl\.DateTimeFormat/g)?.length, 1)
+  assert.match(source, /const shortLinkDateFormatter = new Intl\.DateTimeFormat/)
+  assert.match(source, /shortLinkDateFormatter\.format\(date\)/)
+  assert.equal(formatShortLinkDate(undefined), 'Invalid Date')
 })

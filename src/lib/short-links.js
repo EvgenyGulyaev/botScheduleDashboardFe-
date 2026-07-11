@@ -1,4 +1,11 @@
 const HTTP_URL_RE = /^https?:\/\//i
+const shortLinkDateFormatter = new Intl.DateTimeFormat('ru-RU', {
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+})
 
 export const validateOriginalUrl = (value) => {
   const normalized = String(value ?? '').trim()
@@ -29,11 +36,7 @@ export const normalizeShortLinks = (items = []) =>
     }))
     .sort((left, right) => new Date(right.createdAt).getTime() - new Date(left.createdAt).getTime())
 
-export const formatShortLinkDate = (value) =>
-  new Date(value).toLocaleString('ru-RU', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  })
+export const formatShortLinkDate = (value) => {
+  const date = new Date(value)
+  return Number.isNaN(date.getTime()) ? String(date) : shortLinkDateFormatter.format(date)
+}

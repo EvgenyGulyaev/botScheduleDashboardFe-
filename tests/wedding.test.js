@@ -137,3 +137,11 @@ test('wedding admin exposes access code controls', () => {
   assert.match(source, /access_code_enabled/)
   assert.match(source, /access_code/)
 })
+
+test('wedding admin reuses one date formatter', () => {
+  const source = weddingViewSource()
+
+  assert.equal(source.match(/new Intl\.DateTimeFormat/g)?.length, 1)
+  assert.match(source, /const weddingDateFormatter = new Intl\.DateTimeFormat/)
+  assert.match(source, /weddingDateFormatter\.format\(date\)/)
+})

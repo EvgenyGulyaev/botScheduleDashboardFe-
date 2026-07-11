@@ -1,6 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { normalizeAuditEntries } from '../src/lib/admin-audit.js'
+
+const adminAuditViewSource = () =>
+  readFileSync(new URL('../src/views/AdminAudit.vue', import.meta.url), 'utf8')
 
 test('normalizes admin audit entries for rendering newest operations', () => {
   const entries = normalizeAuditEntries([
@@ -31,4 +35,12 @@ test('normalizes admin audit entries for rendering newest operations', () => {
       },
     },
   ])
+})
+
+test('admin audit reuses one date formatter', () => {
+  const source = adminAuditViewSource()
+
+  assert.equal(source.match(/new Intl\.DateTimeFormat/g)?.length, 1)
+  assert.match(source, /const auditDateFormatter = new Intl\.DateTimeFormat/)
+  assert.match(source, /auditDateFormatter\.format\(date\)/)
 })

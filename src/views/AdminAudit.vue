@@ -77,6 +77,12 @@ import { useNotificationsStore } from '../stores/notifications.js'
 
 const authStore = useAuthStore()
 const notifications = useNotificationsStore()
+const auditDateFormatter = new Intl.DateTimeFormat('ru-RU', {
+  day: '2-digit',
+  month: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+})
 
 const entries = ref([])
 const loading = ref(false)
@@ -97,12 +103,7 @@ const formatAuditDate = (value = '') => {
   if (Number.isNaN(date.getTime())) {
     return '—'
   }
-  return new Intl.DateTimeFormat('ru-RU', {
-    day: '2-digit',
-    month: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(date)
+  return auditDateFormatter.format(date)
 }
 
 const metadataItems = (entry) =>
