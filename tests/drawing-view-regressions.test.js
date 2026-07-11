@@ -105,6 +105,19 @@ test('new drawing measures the mounted editor stage before sizing canvas', () =>
   assert.ok(tickIndex < sizeIndex)
 })
 
+test('drawing caches canvas geometry for one pointer interaction', () => {
+  const pointBody = functionBody('pointFromEvent')
+  const downBody = functionBody('onPointerDown')
+  const upBody = functionBody('onPointerUp')
+  const rectIndex = downBody.indexOf('pointerCanvasRect = canvasRef.value.getBoundingClientRect()')
+  const pointIndex = downBody.indexOf('pointFromEvent(event)')
+
+  assert.match(drawingVue, /let pointerCanvasRect = null/)
+  assert.match(pointBody, /pointerCanvasRect \?\? canvas\.getBoundingClientRect\(\)/)
+  assert.ok(rectIndex !== -1 && rectIndex < pointIndex)
+  assert.match(upBody, /pointerCanvasRect = null[\s\S]*if \(draggingStamp\)/)
+})
+
 test('editor actions live in one compact toolbar', () => {
   const editorStart = drawingVue.indexOf(`v-else-if="viewMode === 'editor'"`)
   const modalStart = drawingVue.indexOf('v-if="saveModalOpen"', editorStart)

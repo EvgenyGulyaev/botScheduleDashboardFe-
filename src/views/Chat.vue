@@ -2740,6 +2740,9 @@ const chatCenterSearchInputClass =
   'w-full rounded-2xl border border-slate-200 bg-white px-3 py-2 text-base text-slate-950 outline-none transition focus:border-indigo-300 sm:text-sm'
 const activeConversation = computed(() => chatStore.activeConversation)
 const activeMessages = computed(() => chatStore.activeConversationMessages)
+const activeMessagesById = computed(() =>
+  new Map(activeMessages.value.map((message) => [message.id, message])),
+)
 const isSystemConversation = computed(() => activeConversation.value?.type === 'system')
 const activeMessagesLoaded = computed(
   () =>
@@ -3320,7 +3323,7 @@ const resolveReplyPreview = (message) => {
     return null
   }
 
-  const source = activeMessages.value.find((item) => item.id === message.replyToMessageId)
+  const source = activeMessagesById.value.get(message.replyToMessageId)
   if (!source) {
     return null
   }

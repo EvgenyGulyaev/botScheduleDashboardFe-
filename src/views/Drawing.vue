@@ -818,6 +818,7 @@ const stampObjects = ref([])
 let baseCanvas = null
 let draggingStamp = null
 let lastPoint = null
+let pointerCanvasRect = null
 let stampObjectSeq = 0
 const stampImageCache = new Map()
 
@@ -1017,7 +1018,7 @@ const resetHistory = () => {
 const pointFromEvent = (event) => {
   const canvas = canvasRef.value
   if (!canvas) return null
-  const rect = canvas.getBoundingClientRect()
+  const rect = pointerCanvasRect ?? canvas.getBoundingClientRect()
   const scaleX = canvas.width / rect.width
   const scaleY = canvas.height / rect.height
   return {
@@ -1247,6 +1248,7 @@ const findStampObjectAt = (point) => {
 const onPointerDown = (event) => {
   if (!canvasRef.value) return
   event.preventDefault()
+  pointerCanvasRect = canvasRef.value.getBoundingClientRect()
   const point = pointFromEvent(event)
   if (!point) return
   if (isStampTool.value) {
@@ -1293,6 +1295,7 @@ const onPointerMove = (event) => {
 }
 
 const onPointerUp = (event) => {
+  pointerCanvasRect = null
   if (draggingStamp) {
     draggingStamp = null
     canvasRef.value?.releasePointerCapture?.(event.pointerId)
