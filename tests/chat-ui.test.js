@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
   buildChatSearchExcerpt,
+  createAnimationFrameScheduler,
   extractChatMentions,
   filterChatUsersForSearch,
   getAudioMessageButtonLabel,
@@ -14,6 +15,7 @@ import {
   getChatMessageStatusTitle,
   getChatAudioRecorderLabel,
   getChatMicrophoneErrorMessage,
+  getChatMessageFilterCounts,
   getChatReplyPreviewText,
   getGroupMemberActionState,
   getSelectedChatMessagesActionState,
@@ -26,6 +28,47 @@ import {
   isChatMessageReadByPeer,
   isChatSendShortcut,
 } from '../src/lib/chat-ui.js'
+
+test('schedules work once per animation frame and cancels pending work', () => {
+  const frames = []
+  const cancelledFrames = []
+  let calls = 0
+  const scheduler = createAnimationFrameScheduler(
+    () => {
+      calls += 1
+    },
+    (callback) => {
+      frames.push(callback)
+      return frames.length
+    },
+    (frameId) => {
+      cancelledFrames.push(frameId)
+    },
+  )
+
+  assert.equal(scheduler.schedule(), true)
+  assert.equal(scheduler.schedule(), false)
+  assert.equal(frames.length, 1)
+  frames[0]()
+  assert.equal(calls, 1)
+
+  assert.equal(scheduler.schedule(), true)
+  assert.equal(scheduler.cancel(), true)
+  assert.deepEqual(cancelledFrames, [2])
+})
+
+test('counts message filter categories in one pass', () => {
+  assert.deepEqual(
+    getChatMessageFilterCounts([
+      { favorite: true, type: 'text' },
+      { favorite: true, type: 'audio' },
+      { favorite: false, type: 'image' },
+      { favorite: false, type: 'file' },
+      { favorite: false, type: 'audio' },
+    ]),
+    { important: 2, media: 4, audio: 2, files: 1 },
+  )
+})
 
 test('filters users by login or email and excludes current user', () => {
   const users = [

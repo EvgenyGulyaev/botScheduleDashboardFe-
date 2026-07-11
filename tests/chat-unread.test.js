@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import {
   buildChatTimelineItems,
   getChatUnreadScrollAction,
@@ -8,6 +9,8 @@ import {
   shouldMarkReadAfterUnreadScrollAction,
   shouldJumpToFirstUnread,
 } from '../src/lib/chat-ui.js'
+
+const chatViewSource = readFileSync(new URL('../src/views/Chat.vue', import.meta.url), 'utf8')
 
 const messages = [
   {
@@ -156,4 +159,20 @@ test('programmatic unread jump scroll events do not mark read until guard clears
     }),
     true,
   )
+})
+
+test('chat batches unread visibility checks and cancels pending frames on unmount', () => {
+  assert.match(
+    chatViewSource,
+    /const unreadScrollFrameScheduler = createAnimationFrameScheduler\(markVisibleFirstUnreadRead\)/,
+  )
+  assert.match(
+    chatViewSource,
+    /const handleMessagesScroll = \(\) => unreadScrollFrameScheduler\.schedule\(\)/,
+  )
+  assert.match(
+    chatViewSource,
+    /if \(shouldMarkReadAfterUnreadScrollAction\(action\)\) \{\s+unreadScrollFrameScheduler\.schedule\(\)/,
+  )
+  assert.match(chatViewSource, /onUnmounted\(\(\) => \{[\s\S]*?unreadScrollFrameScheduler\.cancel\(\)/)
 })

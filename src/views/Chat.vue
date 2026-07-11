@@ -2471,6 +2471,7 @@ import {
 import {
   buildChatSearchExcerpt,
   buildChatTimelineItems,
+  createAnimationFrameScheduler,
   extractChatMentions,
   getChatAudioRecorderLabel,
   getChatUnreadScrollAction,
@@ -2482,6 +2483,7 @@ import {
   getImageMessageButtonLabel,
   filterChatUsersForSearch,
   getChatMessageSenderLabel,
+  getChatMessageFilterCounts,
   getChatMessageStatusIcon,
   getChatMessageStatusTone,
   getChatMessageStatusTitle,
@@ -2773,32 +2775,18 @@ const activeTimelineItems = computed(() =>
     currentUserEmail.value,
   ),
 )
-const messageFilterOptions = computed(() => [
-  { key: 'all', label: 'Все', count: activeMessages.value.length },
-  { key: 'unread', label: 'Новые', count: activeConversation.value?.unreadCount || 0 },
-  {
-    key: 'important',
-    label: 'Важные',
-    count: activeMessages.value.filter((message) => message.favorite).length,
-  },
-  {
-    key: 'media',
-    label: 'Медиа',
-    count: activeMessages.value.filter((message) =>
-      ['audio', 'image', 'file'].includes(message.type),
-    ).length,
-  },
-  {
-    key: 'audio',
-    label: 'Голосовые',
-    count: activeMessages.value.filter((message) => message.type === 'audio').length,
-  },
-  {
-    key: 'files',
-    label: 'Файлы',
-    count: activeMessages.value.filter((message) => message.type === 'file').length,
-  },
-])
+const messageFilterOptions = computed(() => {
+  const counts = getChatMessageFilterCounts(activeMessages.value)
+
+  return [
+    { key: 'all', label: 'Все', count: activeMessages.value.length },
+    { key: 'unread', label: 'Новые', count: activeConversation.value?.unreadCount || 0 },
+    { key: 'important', label: 'Важные', count: counts.important },
+    { key: 'media', label: 'Медиа', count: counts.media },
+    { key: 'audio', label: 'Голосовые', count: counts.audio },
+    { key: 'files', label: 'Файлы', count: counts.files },
+  ]
+})
 const selectedMessageActionState = computed(() =>
   isSystemConversation.value
     ? {
@@ -5102,7 +5090,7 @@ const applyUnreadScrollAction = async (action = 'none') => {
   }
 
   if (shouldMarkReadAfterUnreadScrollAction(action)) {
-    markVisibleFirstUnreadRead()
+    unreadScrollFrameScheduler.schedule()
   }
 }
 
@@ -5136,9 +5124,9 @@ const markVisibleFirstUnreadRead = () => {
   })
 }
 
-const handleMessagesScroll = () => {
-  markVisibleFirstUnreadRead()
-}
+const unreadScrollFrameScheduler = createAnimationFrameScheduler(markVisibleFirstUnreadRead)
+
+const handleMessagesScroll = () => unreadScrollFrameScheduler.schedule()
 
 const applyComposerDraft = async (conversationId = chatStore.activeConversationId) => {
   suppressDraftAutosave = true
@@ -5791,6 +5779,7 @@ onUnmounted(() => {
     clearTimeout(highlightTimerId)
     highlightTimerId = null
   }
+  unreadScrollFrameScheduler.cancel()
   clearProgrammaticUnreadScrollGuard()
   stopRecordingTracks()
   discardRecordedAudio()

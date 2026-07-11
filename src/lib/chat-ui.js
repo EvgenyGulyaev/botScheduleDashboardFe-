@@ -28,6 +28,59 @@ export const filterChatUsersForSearch = (users = [], query = '', currentUserEmai
 
 export const getRecentChatItems = (conversations = [], limit = 5) => conversations.slice(0, limit)
 
+export const createAnimationFrameScheduler = (
+  callback,
+  requestFrame = globalThis.requestAnimationFrame,
+  cancelFrame = globalThis.cancelAnimationFrame,
+) => {
+  let frameId = null
+
+  return {
+    schedule() {
+      if (frameId !== null) {
+        return false
+      }
+
+      frameId = requestFrame(() => {
+        frameId = null
+        callback()
+      })
+      return true
+    },
+    cancel() {
+      if (frameId === null) {
+        return false
+      }
+
+      cancelFrame(frameId)
+      frameId = null
+      return true
+    },
+  }
+}
+
+export const getChatMessageFilterCounts = (messages = []) => {
+  const counts = { important: 0, media: 0, audio: 0, files: 0 }
+
+  for (const message of Array.isArray(messages) ? messages : []) {
+    if (message?.favorite) {
+      counts.important += 1
+    }
+
+    if (message?.type === 'audio') {
+      counts.media += 1
+      counts.audio += 1
+    } else if (message?.type === 'image') {
+      counts.media += 1
+    } else if (message?.type === 'file') {
+      counts.media += 1
+      counts.files += 1
+    }
+  }
+
+  return counts
+}
+
 export const getConversationMembersSummary = (conversation = {}, currentUserEmail = '') => {
   const ownEmail = String(currentUserEmail || '')
     .trim()
