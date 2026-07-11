@@ -47,6 +47,13 @@ test('proxy view manages runtime, nodes, users and routes', () => {
   assert.match(proxyVue, /openNodeModal/)
 })
 
+test('proxy view indexes pools once for repeated id lookup', () => {
+  assert.match(proxyVue, /const poolsById = computed\(\(\) => new Map\(pools\.value\.map\(/)
+  assert.match(proxyVue, /selectedIds\s*\.map\(\(id\) => poolsById\.value\.get\(id\)\)/)
+  assert.match(proxyVue, /const poolName = \(id\) => poolsById\.value\.get\(id\)\?\.name \|\| ''/)
+  assert.doesNotMatch(proxyVue, /pools\.value\.find\(/)
+})
+
 test('proxy config modal exposes client format selector', () => {
   assert.match(proxyVue, /CONFIG_FORMATS/)
   assert.match(proxyVue, /\{ value: 'happ', label: 'Happ' }/)

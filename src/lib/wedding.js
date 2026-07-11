@@ -3,6 +3,15 @@ const ATTENDANCE_LABELS = {
   not_attending: 'Не буду',
 }
 
+const weddingDateFormatter = new Intl.DateTimeFormat('ru-RU', {
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+  timeZone: 'UTC',
+})
+
 export const normalizeWeddingRSVP = (item = {}) => {
   const attendance = item?.attendance || ''
   const drinks = Array.isArray(item?.drinks) ? item.drinks : []
@@ -90,14 +99,7 @@ export const formatWeddingDate = (value = '') => {
     return ''
   }
 
-  return new Intl.DateTimeFormat('ru-RU', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-    timeZone: 'UTC',
-  }).format(date)
+  return weddingDateFormatter.format(date)
 }
 
 const escapeCsvField = (value = '') => `"${String(value).replaceAll('"', '""')}"`

@@ -95,6 +95,20 @@ export const normalizeProxyState = ({ runtime, nodes, pools, users, routeGroups,
   routes: toArray(routes).map(normalizeProxyRouteRule),
 })
 
+export const groupProxyRoutes = (groups = [], routes = [], defaultGroupId = 'default') => {
+  const rows = groups.map((group) => ({ ...group, routes: [] }))
+  const rowsById = new Map(rows.map((row) => [row.id, row]))
+
+  for (const route of routes) {
+    rowsById.get(route.groupId || defaultGroupId)?.routes.push(route)
+  }
+  for (const row of rows) {
+    row.routes.sort((left, right) => left.name.localeCompare(right.name, 'ru'))
+  }
+
+  return rows
+}
+
 export const proxyHealthTone = (status = '') => {
   switch (String(status).toLowerCase()) {
     case 'up':

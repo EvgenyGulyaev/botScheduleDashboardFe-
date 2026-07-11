@@ -1357,7 +1357,7 @@
                               <p
                                 v-else
                                 class="mt-2 whitespace-pre-wrap break-all text-sm leading-6 text-slate-700 [overflow-wrap:anywhere] [&_a]:font-medium [&_a]:text-sky-700 [&_a]:underline [&_a]:decoration-sky-300 [&_a]:underline-offset-2 [&_a]:transition hover:[&_a]:text-sky-800 [&_em]:italic [&_strong]:font-semibold"
-                                v-html="renderMessageText(message.text)"
+                                v-html="renderMessageText(message)"
                               ></p>
                               <div
                                 v-if="messageMentions(message).length"
@@ -2771,6 +2771,20 @@ const activeFilteredMessages = computed(() =>
     currentUserEmail: currentUserEmail.value,
   }),
 )
+const activeMessagePresentations = computed(() => {
+  const members = activeConversation.value?.members || []
+
+  return new Map(
+    activeFilteredMessages.value.map((message) => [
+      message.id,
+      {
+        html: renderChatMarkdown(message.text),
+        mentions: extractChatMentions(message.text || '', members),
+        reactionGroups: groupChatReactions(message.reactions || []),
+      },
+    ]),
+  )
+})
 const activeTimelineItems = computed(() =>
   buildChatTimelineItems(
     activeFilteredMessages.value,
@@ -3306,11 +3320,13 @@ const retryTextMessage = (message) => {
   }
 }
 
-const renderMessageText = (text) => renderChatMarkdown(text)
+const renderMessageText = (message) =>
+  activeMessagePresentations.value.get(message?.id)?.html || ''
 
 const searchResultExcerpt = (result) => buildChatSearchExcerpt(result?.text, searchQuery.value, 88)
 
-const messageReactionGroups = (message) => groupChatReactions(message?.reactions || [])
+const messageReactionGroups = (message) =>
+  activeMessagePresentations.value.get(message?.id)?.reactionGroups || []
 
 const currentUserReactionEmoji = (message) =>
   getCurrentUserReactionEmoji(message?.reactions || [], currentUserEmail.value)
@@ -4534,7 +4550,7 @@ const fileMessageUnavailable = (message) =>
   fileMessageButtonLabel(message) === 'Недоступно' || downloadingFileMessageId.value === message?.id
 
 const messageMentions = (message) =>
-  extractChatMentions(message?.text || '', activeConversation.value?.members || [])
+  activeMessagePresentations.value.get(message?.id)?.mentions || []
 
 const insertMention = (member) => {
   const login = String(member?.login || '').trim()

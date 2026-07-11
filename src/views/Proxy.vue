@@ -654,6 +654,7 @@ import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import InlineNotice from '../components/InlineNotice.vue'
 import {
+  groupProxyRoutes,
   inferProxyNodeCountry,
   inferProxyNodeName,
   normalizeProxyState,
@@ -747,19 +748,15 @@ const shortHealthUrl = computed(() => {
 })
 
 const enabledRoutes = computed(() => routes.value.filter((rule) => rule.enabled))
+const poolsById = computed(() => new Map(pools.value.map((pool) => [pool.id, pool])))
 const routeGroupOptions = computed(() =>
   routeGroups.value.length
     ? routeGroups.value
     : [{ id: DEFAULT_ROUTE_GROUP_ID, name: 'default' }],
 )
-const routeGroupRows = computed(() => {
-  return routeGroupOptions.value.map((group) => ({
-    ...group,
-    routes: routes.value
-      .filter((rule) => (rule.groupId || DEFAULT_ROUTE_GROUP_ID) === group.id)
-      .sort((left, right) => left.name.localeCompare(right.name, 'ru')),
-  }))
-})
+const routeGroupRows = computed(() =>
+  groupProxyRoutes(routeGroupOptions.value, routes.value, DEFAULT_ROUTE_GROUP_ID),
+)
 
 const trafficUsers = computed(() =>
   users.value
@@ -880,7 +877,7 @@ const userPoolRows = computed(() => {
   const selectedIds = orderedUserPoolPriorities().map((item) => item.poolId)
   const selectedSet = new Set(selectedIds)
   const selected = selectedIds
-    .map((id) => pools.value.find((pool) => pool.id === id))
+    .map((id) => poolsById.value.get(id))
     .filter(Boolean)
     .map((pool) => ({ ...pool, selected: true }))
   const unselected = pools.value
@@ -1447,7 +1444,7 @@ const changePoolPage = (direction) => {
   poolPage.value = Math.min(Math.max(next, 1), poolTotalPages.value)
 }
 
-const poolName = (id) => pools.value.find((pool) => pool.id === id)?.name || ''
+const poolName = (id) => poolsById.value.get(id)?.name || ''
 const userPoolSummary = (user) =>
   (user.poolPriorities || [])
     .slice()

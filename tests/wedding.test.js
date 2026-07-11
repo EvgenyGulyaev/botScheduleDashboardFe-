@@ -145,3 +145,43 @@ test('wedding admin reuses one date formatter', () => {
   assert.match(source, /const weddingDateFormatter = new Intl\.DateTimeFormat/)
   assert.match(source, /weddingDateFormatter\.format\(date\)/)
 })
+
+test('formatWeddingDate reuses one UTC formatter', async () => {
+  const OriginalDateTimeFormat = Intl.DateTimeFormat
+  const constructorCalls = []
+
+  Intl.DateTimeFormat = class {
+    constructor(...args) {
+      constructorCalls.push(args)
+    }
+
+    format(date) {
+      return date.toISOString()
+    }
+  }
+
+  try {
+    const { formatWeddingDate } = await import(
+      `../src/lib/wedding.js?formatter-reuse=${Date.now()}`
+    )
+
+    assert.equal(formatWeddingDate('2026-05-24T10:00:00Z'), '2026-05-24T10:00:00.000Z')
+    assert.equal(formatWeddingDate('2026-05-25T11:30:00Z'), '2026-05-25T11:30:00.000Z')
+    assert.equal(formatWeddingDate('invalid'), '')
+    assert.deepEqual(constructorCalls, [
+      [
+        'ru-RU',
+        {
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+          timeZone: 'UTC',
+        },
+      ],
+    ])
+  } finally {
+    Intl.DateTimeFormat = OriginalDateTimeFormat
+  }
+})

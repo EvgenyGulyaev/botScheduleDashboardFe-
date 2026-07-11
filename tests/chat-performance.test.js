@@ -52,3 +52,40 @@ test('constructs chat date formatters once per component setup', () => {
   assert.match(chatSource, /return reminderDateFormatter\.format\(date\)/)
   assert.equal(chatSource.match(/new Intl\.DateTimeFormat/g)?.length, 2)
 })
+
+test('derives active message presentations once and serves them from an id map', () => {
+  const presentationStart = chatSource.indexOf('const activeMessagePresentations = computed')
+  const presentationEnd = chatSource.indexOf('const activeTimelineItems', presentationStart)
+  const presentationSource = chatSource.slice(presentationStart, presentationEnd)
+
+  assert.ok(presentationStart !== -1 && presentationEnd > presentationStart)
+  assert.match(presentationSource, /activeConversation\.value\?\.members \|\| \[\]/)
+  assert.match(presentationSource, /new Map\(/)
+  assert.match(presentationSource, /activeFilteredMessages\.value\.map\(\(message\) => \[/)
+  assert.match(presentationSource, /message\.id/)
+  assert.match(presentationSource, /html: renderChatMarkdown\(message\.text\)/)
+  assert.match(
+    presentationSource,
+    /mentions: extractChatMentions\(message\.text \|\| '', members\)/,
+  )
+  assert.match(
+    presentationSource,
+    /reactionGroups: groupChatReactions\(message\.reactions \|\| \[\]\)/,
+  )
+  assert.match(
+    chatSource,
+    /const renderMessageText = \(message\) =>\s*activeMessagePresentations\.value\.get\(message\?\.id\)\?\.html \|\| ''/,
+  )
+  assert.match(
+    chatSource,
+    /const messageMentions = \(message\) =>\s*activeMessagePresentations\.value\.get\(message\?\.id\)\?\.mentions \|\| \[\]/,
+  )
+  assert.match(
+    chatSource,
+    /const messageReactionGroups = \(message\) =>\s*activeMessagePresentations\.value\.get\(message\?\.id\)\?\.reactionGroups \|\| \[\]/,
+  )
+  assert.match(chatSource, /v-html="renderMessageText\(message\)"/)
+  assert.equal(chatSource.match(/renderChatMarkdown\(/g)?.length, 1)
+  assert.equal(chatSource.match(/extractChatMentions\(/g)?.length, 1)
+  assert.equal(chatSource.match(/groupChatReactions\(/g)?.length, 1)
+})
