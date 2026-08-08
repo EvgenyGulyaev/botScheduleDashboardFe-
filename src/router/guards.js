@@ -10,11 +10,21 @@ export const resolveAuthRedirect = ({
     return '/login'
   }
 
+  const hasNoAppAccess =
+    isAuthenticated &&
+    Array.isArray(appPermissions) &&
+    appPermissions.length === 0 &&
+    !isSuperAdmin
+
   if (
     isAuthenticated &&
     (to.path === '/login' || to.path === '/forgot-password' || to.path === '/reset-password')
   ) {
     return defaultRoute
+  }
+
+  if (hasNoAppAccess && to.meta?.requiresAuth && !to.meta?.allowNoAccess) {
+    return '/no-access'
   }
 
   if (isAuthenticated && to.meta?.requiresAdmin && !isAdmin) {

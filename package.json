@@ -13,18 +13,18 @@
     "format": "prettier --write --experimental-cli src/"
   },
   "dependencies": {
-    "axios": "^1.13.2",
+    "axios": "^1.19.0",
     "pinia": "^3.0.4",
-    "vue": "^3.5.25",
-    "vue-router": "^4.6.3"
+    "vue": "^3.5.41",
+    "vue-router": "^4.6.4"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "^4.1.17",
-    "@vitejs/plugin-vue": "^6.0.2",
-    "autoprefixer": "^10.4.22",
-    "prettier": "3.6.2",
-    "tailwindcss": "^4.1.17",
-    "vite": "^7.2.4",
-    "vite-plugin-vue-devtools": "^8.0.5"
+    "@tailwindcss/postcss": "^4.3.3",
+    "@vitejs/plugin-vue": "^6.0.8",
+    "autoprefixer": "^10.5.4",
+    "prettier": "3.9.6",
+    "tailwindcss": "^4.3.3",
+    "vite": "^7.3.6",
+    "vite-plugin-vue-devtools": "^8.2.1"
   }
 }

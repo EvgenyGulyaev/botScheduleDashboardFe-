@@ -308,6 +308,10 @@ export const useAuthStore = defineStore('auth', {
     },
 
     getDefaultRoute() {
+      const permissions = Array.isArray(this.user?.appPermissions) ? this.user.appPermissions : []
+      if (this.user && permissions.length === 0 && !this.user.isSuperAdmin) {
+        return '/no-access'
+      }
       return resolveDefaultAppRoute(this.user?.defaultApp)
     },
   },

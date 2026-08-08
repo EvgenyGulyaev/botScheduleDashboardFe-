@@ -41,6 +41,31 @@ test('redirects users without app permission away from app routes', () => {
   assert.equal(result, '/chat')
 })
 
+test('redirects authenticated users without app permissions to access placeholder', () => {
+  const loginResult = resolveAuthRedirect({
+    isAuthenticated: true,
+    appPermissions: [],
+    defaultRoute: '/no-access',
+    to: { path: '/login', meta: {} },
+  })
+  const appResult = resolveAuthRedirect({
+    isAuthenticated: true,
+    appPermissions: [],
+    defaultRoute: '/no-access',
+    to: { path: '/chat', meta: { requiresAuth: true, appKey: 'chat' } },
+  })
+  const placeholderResult = resolveAuthRedirect({
+    isAuthenticated: true,
+    appPermissions: [],
+    defaultRoute: '/no-access',
+    to: { path: '/no-access', meta: { requiresAuth: true, allowNoAccess: true } },
+  })
+
+  assert.equal(loginResult, '/no-access')
+  assert.equal(appResult, '/no-access')
+  assert.equal(placeholderResult, true)
+})
+
 test('allows super admin through app routes with explicit bypass', () => {
   const result = resolveAuthRedirect({
     isAuthenticated: true,
@@ -59,6 +84,7 @@ test('redirects non-super-admin users away from super-admin-only routes', () => 
     isAuthenticated: true,
     isAdmin: true,
     isSuperAdmin: false,
+    appPermissions: ['chat'],
     defaultRoute: '/chat',
     to: { path: '/dashboard', meta: { requiresAuth: true, requiresSuperAdmin: true } },
   })
@@ -74,6 +100,7 @@ test('allows navigation when route matches auth state', () => {
   const authResult = resolveAuthRedirect({
     isAuthenticated: true,
     isAdmin: true,
+    appPermissions: ['messages'],
     to: { path: '/messages', meta: { requiresAuth: true } },
   })
   const adminResult = resolveAuthRedirect({
@@ -90,6 +117,7 @@ test('allows navigation when route matches auth state', () => {
     isAuthenticated: true,
     isAdmin: true,
     isSuperAdmin: true,
+    appPermissions: ['dashboard'],
     to: { path: '/dashboard', meta: { requiresAuth: true, requiresSuperAdmin: true } },
   })
 

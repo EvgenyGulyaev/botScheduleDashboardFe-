@@ -50,6 +50,10 @@ test('filters app menu by user app permissions', () => {
   )
 })
 
+test('hides all app menu items for users without app permissions', () => {
+  assert.deepEqual(getAppMenuItems({ appPermissions: [] }), [])
+})
+
 test('shows proxy app for users with proxy permission', () => {
   assert.deepEqual(
     getAppMenuItems({

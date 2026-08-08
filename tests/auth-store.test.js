@@ -138,9 +138,26 @@ test('resolves default route from user profile', () => {
   authStore.init()
   authStore.user = {
     defaultApp: 'short-links',
+    appPermissions: ['short-links'],
   }
 
   assert.equal(authStore.getDefaultRoute(), '/short-links')
+
+  delete global.localStorage
+})
+
+test('resolves no-access route for users without app permissions', () => {
+  setActivePinia(createPinia())
+  global.localStorage = createStorageMock()
+
+  const authStore = useAuthStore()
+  authStore.init()
+  authStore.user = {
+    defaultApp: 'chat',
+    appPermissions: [],
+  }
+
+  assert.equal(authStore.getDefaultRoute(), '/no-access')
 
   delete global.localStorage
 })

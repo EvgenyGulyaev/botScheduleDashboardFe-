@@ -15,6 +15,12 @@ const routes = [
     component: () => import('../views/ResetPassword.vue'),
   },
   {
+    path: '/no-access',
+    name: 'NoAccess',
+    component: () => import('../views/NoAccess.vue'),
+    meta: { requiresAuth: true, allowNoAccess: true },
+  },
+  {
     path: '/dashboard',
     name: 'Dashboard',
     component: () => import('../views/Dashboard.vue'),

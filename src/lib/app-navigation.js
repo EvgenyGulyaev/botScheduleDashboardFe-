@@ -95,7 +95,7 @@ const normalizeMenuOptions = (options = false) => {
 export const getAppMenuItems = (options = false) => {
   const { isAdmin, isSuperAdmin, appPermissions } = normalizeMenuOptions(options)
   const permissionSet = new Set(appPermissions)
-  const shouldFilterPermissions = permissionSet.size > 0
+  const shouldFilterPermissions = true
 
   return APP_MENU_ITEMS.filter((item) => {
     if (item.superAdminOnly && !isSuperAdmin) {

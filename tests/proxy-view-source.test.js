@@ -49,7 +49,7 @@ test('proxy view manages runtime, nodes, users and routes', () => {
 
 test('proxy config modal exposes client format selector', () => {
   assert.match(proxyVue, /CONFIG_FORMATS/)
-  assert.match(proxyVue, /Happ маршруты/)
+  assert.match(proxyVue, /Маршруты Happ/)
   assert.match(proxyVue, /FIClashX/)
   assert.match(proxyVue, /Koala Clash/)
   assert.match(proxyVue, /Prizrak-Box/)
