@@ -65,6 +65,8 @@
                   <th class="px-4 py-3">Напитки</th>
                   <th class="px-4 py-3">Другое</th>
                   <th class="px-4 py-3">Композиция</th>
+                  <th class="px-4 py-3">Тост</th>
+                  <th class="px-4 py-3">С кем</th>
                   <th class="px-4 py-3 text-right">Действия</th>
                 </tr>
               </thead>
@@ -89,6 +91,15 @@
                   </td>
                   <td class="px-4 py-4 text-slate-600">{{ item.otherDrink || '—' }}</td>
                   <td class="px-4 py-4 text-slate-600">{{ item.song || '—' }}</td>
+                  <td class="px-4 py-4">
+                    <span
+                      class="inline-flex rounded-full px-2.5 py-1 text-xs font-bold"
+                      :class="item.willGiveToast ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600'"
+                    >
+                      {{ item.willGiveToast ? 'Да' : 'Нет' }}
+                    </span>
+                  </td>
+                  <td class="px-4 py-4 text-slate-600">{{ item.toastWith || '—' }}</td>
                   <td class="whitespace-nowrap px-4 py-4 text-right">
                     <div class="inline-flex items-center justify-end gap-2">
                       <button
@@ -202,7 +213,7 @@
         <div class="flex items-start justify-between gap-4">
           <div>
             <h3 id="wedding-edit-title" class="text-xl font-bold text-slate-950">Редактировать заявку</h3>
-            <p class="mt-1 text-sm text-slate-500">Можно поправить имя, статус, напитки и композицию гостя.</p>
+            <p class="mt-1 text-sm text-slate-500">Можно поправить имя, статус, напитки, композицию и участие в тосте.</p>
           </div>
           <button
             type="button"
@@ -277,6 +288,30 @@
               placeholder="Исполнитель - песня"
             />
           </label>
+
+          <fieldset class="grid gap-3">
+            <legend class="text-sm font-semibold text-slate-700">Скажет тост</legend>
+            <div class="grid gap-2 sm:grid-cols-2">
+              <label class="flex items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700">
+                <input v-model="editForm.willGiveToast" type="radio" name="edit_will_give_toast" :value="true" />
+                Да
+              </label>
+              <label class="flex items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700">
+                <input v-model="editForm.willGiveToast" type="radio" name="edit_will_give_toast" :value="false" />
+                Нет
+              </label>
+            </div>
+          </fieldset>
+
+          <label v-if="editForm.willGiveToast" class="block">
+            <span class="text-sm font-semibold text-slate-700">С кем скажет тост</span>
+            <input
+              v-model.trim="editForm.toastWith"
+              class="mt-2 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-slate-400 focus:bg-white"
+              name="toast_with"
+              autocomplete="off"
+            />
+          </label>
         </div>
 
         <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
@@ -324,6 +359,8 @@ const editForm = ref({
   drinks: [],
   otherDrink: '',
   song: '',
+  willGiveToast: false,
+  toastWith: '',
 })
 
 const summary = computed(() => summarizeWeddingRSVPs(rsvps.value))
@@ -424,6 +461,8 @@ const editRSVP = (item) => {
     drinks: [...(item.drinks || [])],
     otherDrink: item.otherDrink || '',
     song: item.song || '',
+    willGiveToast: Boolean(item.willGiveToast),
+    toastWith: item.toastWith || '',
   }
 }
 
@@ -447,6 +486,8 @@ const saveRSVP = async () => {
       drinks: [...editForm.value.drinks],
       other_drink: editForm.value.otherDrink,
       song: editForm.value.song,
+      will_give_toast: editForm.value.willGiveToast,
+      toast_with: editForm.value.willGiveToast ? editForm.value.toastWith : '',
     })
     rsvps.value = rsvps.value.map((item) => (item.id === updated.id ? updated : item))
     editingRSVP.value = null

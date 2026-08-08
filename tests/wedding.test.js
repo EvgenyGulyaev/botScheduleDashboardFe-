@@ -20,6 +20,8 @@ test('normalizes wedding rsvps from backend payload', () => {
       drinks: ['Белое сухое'],
       other_drink: 'Сидр',
       song: 'ABBA - Dancing Queen',
+      will_give_toast: true,
+      toast_with: 'Мария Петрова',
       created_at: '2026-05-24T10:00:00Z',
     },
   ])
@@ -33,9 +35,21 @@ test('normalizes wedding rsvps from backend payload', () => {
       drinks: ['Белое сухое'],
       otherDrink: 'Сидр',
       song: 'ABBA - Dancing Queen',
+      willGiveToast: true,
+      toastWith: 'Мария Петрова',
       createdAt: '2026-05-24T10:00:00Z',
     },
   ])
+})
+
+test('wedding admin displays and preserves RSVP toast details', () => {
+  const source = weddingViewSource()
+
+  assert.match(source, />Тост</)
+  assert.match(source, /item\.willGiveToast/)
+  assert.match(source, /item\.toastWith/)
+  assert.match(source, /will_give_toast/)
+  assert.match(source, /toast_with/)
 })
 
 test('summarizes wedding rsvps and counts matching drinks', () => {

@@ -15,6 +15,8 @@ export const normalizeWeddingRSVP = (item = {}) => {
     drinks: drinks.filter((drink) => typeof drink === 'string' && drink.trim()).map((drink) => drink.trim()),
     otherDrink: item?.other_drink ?? item?.otherDrink ?? '',
     song: item?.song ?? '',
+    willGiveToast: Boolean(item?.will_give_toast ?? item?.willGiveToast),
+    toastWith: item?.toast_with ?? item?.toastWith ?? '',
     createdAt: item?.created_at ?? item?.createdAt ?? '',
   }
 }
