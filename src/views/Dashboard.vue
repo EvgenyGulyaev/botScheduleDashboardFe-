@@ -478,6 +478,7 @@ const services = [
   'chat',
   'alice-TTS',
   'drawyer',
+  'crocodile',
   'proxy',
   'shotener',
   'geo3d',

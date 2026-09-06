@@ -7,8 +7,9 @@ import { dirname, resolve } from 'node:path'
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const dashboardVue = readFileSync(resolve(__dirname, '../src/views/Dashboard.vue'), 'utf8')
 
-test('dashboard service cards include drawyer and proxy services', () => {
+test('dashboard service cards include drawing, game and proxy services', () => {
   assert.match(dashboardVue, /'drawyer'/)
+  assert.match(dashboardVue, /'crocodile'/)
   assert.match(dashboardVue, /'proxy'/)
 })
 
@@ -22,6 +23,7 @@ test('dashboard service cards keep the requested order', () => {
     'chat',
     'alice-TTS',
     'drawyer',
+    'crocodile',
     'proxy',
     'shotener',
     'geo3d',
