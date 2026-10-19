@@ -84,12 +84,33 @@
 
         <div class="grid gap-4 lg:grid-cols-4">
           <div class="rounded-2xl border border-white/10 bg-white/10 p-4">
-            <div class="text-xs uppercase tracking-wide text-slate-400">CPU</div>
+            <div class="flex items-center justify-between gap-3">
+              <div class="text-xs uppercase tracking-wide text-slate-400">CPU</div>
+              <span
+                class="rounded-full px-2 py-1 text-xs font-bold"
+                :class="usageBadgeClass(systemInfo.cpu.usedPercent)"
+              >
+                {{
+                  systemInfo.cpu.usedPercent == null
+                    ? '—'
+                    : `${systemInfo.cpu.usedPercent.toFixed(0)}%`
+                }}
+              </span>
+            </div>
             <div class="mt-2 text-2xl font-bold">{{ systemInfo.cpu.cores || '—' }} cores</div>
             <div class="mt-1 text-sm text-slate-300">
               load {{ systemInfo.cpu.load.one.toFixed(2) }} /
               {{ systemInfo.cpu.load.five.toFixed(2) }} /
               {{ systemInfo.cpu.load.fifteen.toFixed(2) }}
+            </div>
+            <div
+              v-if="systemInfo.cpu.usedPercent != null"
+              class="mt-3 h-2 rounded-full bg-white/10"
+            >
+              <div
+                class="h-2 rounded-full bg-emerald-400"
+                :style="{ width: `${boundedPercent(systemInfo.cpu.usedPercent)}%` }"
+              ></div>
             </div>
           </div>
 

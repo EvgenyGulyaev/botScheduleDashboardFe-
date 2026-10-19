@@ -1,6 +1,21 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { normalizeSystemInfo, systemUsageTone } from '../src/lib/dashboard-system-info.js'
+import {
+  emptySystemInfo,
+  normalizeSystemInfo,
+  systemUsageTone,
+} from '../src/lib/dashboard-system-info.js'
+
+test('normalizes CPU usage while preserving unavailable measurements', () => {
+  assert.equal(emptySystemInfo().cpu.usedPercent, null)
+  for (const cpu of [{}, { used_percent: null }, { used_percent: 'invalid' }]) {
+    assert.equal(normalizeSystemInfo({ cpu }).cpu.usedPercent, null)
+  }
+  for (const value of [0, 30.5, 100]) {
+    assert.equal(normalizeSystemInfo({ cpu: { used_percent: value } }).cpu.usedPercent, value)
+    assert.equal(normalizeSystemInfo({ cpu: { usedPercent: value } }).cpu.usedPercent, value)
+  }
+})
 
 test('normalizes server system info payload', () => {
   const info = normalizeSystemInfo({
